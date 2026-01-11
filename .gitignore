@@ -1,0 +1,32 @@
+# ======================
+# IDE
+# ======================
+.idea/
+
+# ======================
+# Common
+# ======================
+.env
+*.log
+.DS_Store
+
+# ======================
+# Frontend (React)
+# ======================
+node_modules/
+dist/
+
+# ======================
+# Backend (Spring Boot)
+# ======================
+build/
+.gradle/
+application.yml
+application.properties
+
+# ======================
+# AI (Python / FastAPI)
+# ======================
+venv/
+__pycache__/
+*.pyc

@@ -17,7 +17,7 @@ public class AiController {
 
     @GetMapping("/ai/health")
     public Map<String, Object> aiHealth() {
-        String fastApiUrl = "http://localhost:8000/health";
+        String fastApiUrl = "http://ai:8000/health";
 
         Map response = restTemplate.getForObject(fastApiUrl, Map.class);
         return response;

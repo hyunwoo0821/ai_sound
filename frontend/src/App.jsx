@@ -6,15 +6,17 @@ function App() {
   const [status, setStatus] = useState("백엔드 연결 중...");
 
   useEffect(() => {
-  api.get("/ai/health")
-    .then((res) => {
-      console.log("FULL RESPONSE 👉", res.data);
-      setStatus(`AI 응답: ${JSON.stringify(res.data)}`);
-    })
-    .catch((err) => {
-      setStatus("AI 연결 실패 ❌");
-      console.error(err);
-    });
+    console.log("BASE URL =", import.meta.env.VITE_API_BASE_URL);
+
+    api.get("/ai/health")
+      .then((res) => {
+        console.log("FULL RESPONSE 👉", res.data);
+        setStatus(`AI 응답: ${JSON.stringify(res.data)}`);
+      })
+      .catch((err) => {
+        setStatus("AI 연결 실패 ❌");
+        console.error(err);
+      });
 }, []);
 
   return (

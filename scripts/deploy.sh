@@ -1,15 +1,20 @@
 #!/bin/bash
 set -e
 
-APP_DIR=/home/ubuntu/app
-AWS_REGION=ap-northeast-2
-ECR=148952810847.dkr.ecr.ap-northeast-2.amazonaws.com
+cd /home/ubuntu/app
 
-cd $APP_DIR
+echo "===== Load version.env ====="
+cat version.env
+source version.env
 
-# 🔥 EC2에서 ECR 재로그인 (토큰 만료 방지)
-aws ecr get-login-password --region $AWS_REGION \
- | docker login --username AWS --password-stdin $ECR
+echo "===== Update .env ====="
+sed -i "s/^TAG_BACKEND=.*/TAG_BACKEND=$TAG_BACKEND/" .env
+sed -i "s/^TAG_FRONTEND=.*/TAG_FRONTEND=$TAG_FRONTEND/" .env
+sed -i "s/^TAG_AI=.*/TAG_AI=$TAG_AI/" .env
 
+echo "===== Pull new images ====="
 docker-compose pull
+
+echo "===== Restart containers ====="
+docker-compose down
 docker-compose up -d

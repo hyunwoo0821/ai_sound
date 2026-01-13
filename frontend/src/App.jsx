@@ -8,7 +8,8 @@ function App() {
   useEffect(() => {
   api.get("/ai/health")
     .then((res) => {
-      setStatus(`AI 응답: ${res.data.status}`);
+      console.log("FULL RESPONSE 👉", res.data);
+      setStatus(`AI 응답: ${JSON.stringify(res.data)}`);
     })
     .catch((err) => {
       setStatus("AI 연결 실패 ❌");

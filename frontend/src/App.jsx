@@ -23,6 +23,7 @@ function App() {
     <div style={{ padding: "40px", fontSize: "20px" }}>
       <h1>React ↔ Spring ↔ AI 연동 테스트</h1>
       <p>{status}</p>
+      <h1>AI UCS Platform v1 🚀 auto deploy test</h1>
     </div>
   );
 }

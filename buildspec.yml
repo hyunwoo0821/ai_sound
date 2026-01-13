@@ -11,6 +11,13 @@ phases:
       - echo "ECR Login"
       - aws ecr get-login-password --region $AWS_REGION |
         docker login --username AWS --password-stdin $ECR
+
+      # 🔥 추가: backend JAR 빌드
+      - cd backend
+      - chmod +x gradlew
+      - ./gradlew build -x test
+      - cd ..
+
       - TAG=$CODEBUILD_BUILD_NUMBER
 
   build:

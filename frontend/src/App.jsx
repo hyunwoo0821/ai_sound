@@ -6,15 +6,15 @@ function App() {
   const [status, setStatus] = useState("백엔드 연결 중...");
 
   useEffect(() => {
-    api.get("/health")
-      .then((res) => {
-        setStatus(`백엔드 응답: ${res.data}`);
-      })
-      .catch((err) => {
-        setStatus("백엔드 연결 실패 ❌");
-        console.error(err);
-      });
-  }, []);
+  api.get("/ai/health")
+    .then((res) => {
+      setStatus(`AI 응답: ${res.data.status}`);
+    })
+    .catch((err) => {
+      setStatus("AI 연결 실패 ❌");
+      console.error(err);
+    });
+}, []);
 
   return (
     <div style={{ padding: "40px", fontSize: "20px" }}>

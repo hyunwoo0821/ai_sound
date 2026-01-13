@@ -1,0 +1,56 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches: [ main ]
+
+env:
+  AWS_REGION: ap-northeast-2
+  ECR_REGISTRY: 148952810847.dkr.ecr.ap-northeast-2.amazonaws.com
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v4
+
+    - name: Set tag
+      run: echo "TAG=${GITHUB_SHA::7}" >> $GITHUB_ENV
+
+    - name: Login to ECR
+      uses: aws-actions/amazon-ecr-login@v2
+
+    # 🔹 Frontend
+    - name: Build frontend
+      run: |
+        docker build -t $ECR_REGISTRY/frontend:${TAG} ./frontend
+        docker push $ECR_REGISTRY/frontend:${TAG}
+
+    # 🔹 Backend
+    - name: Build backend
+      run: |
+        docker build -t $ECR_REGISTRY/backend:${TAG} ./backend
+        docker push $ECR_REGISTRY/backend:${TAG}
+
+    # 🔹 AI
+    - name: Build AI
+      run: |
+        docker build -t $ECR_REGISTRY/ai:${TAG} ./ai
+        docker push $ECR_REGISTRY/ai:${TAG}
+
+    # 🔹 Deploy (EC2)
+    - name: Deploy via SSH
+      uses: appleboy/ssh-action@v1
+      with:
+        host: ${{ secrets.EC2_HOST }}
+        username: ubuntu
+        key: ${{ secrets.EC2_KEY }}
+        script: |
+          cd ~/app
+          sed -i "s/TAG_FRONTEND=.*/TAG_FRONTEND=${TAG}/" .env
+          sed -i "s/TAG_BACKEND=.*/TAG_BACKEND=${TAG}/" .env
+          sed -i "s/TAG_AI=.*/TAG_AI=${TAG}/" .env
+          docker-compose pull
+          docker-compose up -d

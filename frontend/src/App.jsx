@@ -18,7 +18,7 @@ function App() {
 
   return (
     <div style={{ padding: "40px", fontSize: "20px" }}>
-      <h1>React ↔ Spring 연동 테스트</h1>
+      <h1>React ↔ Spring ↔ AI 연동 테스트</h1>
       <p>{status}</p>
     </div>
   );

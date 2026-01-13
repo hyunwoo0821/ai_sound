@@ -1,0 +1,39 @@
+version: 0.2
+
+env:
+  variables:
+    AWS_REGION: ap-northeast-2
+    ECR: 148952810847.dkr.ecr.ap-northeast-2.amazonaws.com
+
+phases:
+  pre_build:
+    commands:
+      - echo "ECR Login"
+      - aws ecr get-login-password --region $AWS_REGION |
+        docker login --username AWS --password-stdin $ECR
+      - TAG=$CODEBUILD_BUILD_NUMBER
+
+  build:
+    commands:
+      - docker build -t backend:$TAG backend
+      - docker build -t frontend:$TAG frontend
+      - docker build -t ai:$TAG ai
+
+      - docker tag backend:$TAG $ECR/backend:$TAG
+      - docker tag frontend:$TAG $ECR/frontend:$TAG
+      - docker tag ai:$TAG $ECR/ai:$TAG
+
+  post_build:
+    commands:
+      - docker push $ECR/backend:$TAG
+      - docker push $ECR/frontend:$TAG
+      - docker push $ECR/ai:$TAG
+
+      # ⬇️ Deploy 단계에 넘길 버전 정보
+      - echo "TAG_BACKEND=$TAG" > version.env
+      - echo "TAG_FRONTEND=$TAG" >> version.env
+      - echo "TAG_AI=$TAG" >> version.env
+
+artifacts:
+  files:
+    - version.env

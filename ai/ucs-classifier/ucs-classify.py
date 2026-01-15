@@ -86,7 +86,6 @@ sound_df["similarity_score"] = similarity.max(axis=1)
 # =====================
 # Advanced UCS 파일명
 # =====================
-USER_CATEGORY = "(KORTrad)"
 CREATOR_ID = "KSound"
 
 def infer_source_id(row):
@@ -102,6 +101,51 @@ def infer_source_id(row):
         return "FLD"
 
     return "ST"   # 애매하면 ST
+
+
+# UserCategory 자동 생성 함수
+def build_user_category_gpt(row):
+    text = " ".join([
+        str(row.get("filename", "")),
+        str(row.get("describe", "")),
+        str(row.get("tag", "")),
+    ])
+
+    prompt = f"""
+You generate UCS UserCategory.
+
+Rules:
+- Format: (CountryContext)
+- Country must be ISO-like short form (KOR, KR, JP, US)
+- Context must be ONE word in PascalCase
+- Context examples: Trad, Subway, Market, Museum, Farm, Sea, Street, Workshop
+- If location is specific (e.g. Icheon Pig Museum), use proper noun (IcheonMuseum)
+- No spaces
+- Return ONLY the parentheses result
+
+Sound description:
+{text}
+"""
+
+    try:
+        response = client.chat.completions.create(
+            model="gpt-4o-mini",
+            messages=[
+                {"role": "system", "content": "You generate UCS UserCategory."},
+                {"role": "user", "content": prompt}
+            ],
+            temperature=0.2
+        )
+
+        result = response.choices[0].message.content.strip()
+        result = re.sub(r'[^A-Za-z()]', '', result)
+
+        return result if result.startswith("(") else "(KORUnknown)"
+
+    except Exception as e:
+        print("UserCategory GPT error:", e)
+        return "(KORUnknown)"
+
 
 # UserData 자동 추출 함수 (마이크 / 샘플레이트 / Take)
 def extract_user_data_from_filename(row):
@@ -198,9 +242,10 @@ def build_ucs_filename(row):
     fx_name = build_fx_name_gpt(row["describe"])
     source_id = infer_source_id(row)
     user_data = extract_user_data_from_filename(row)
+    user_category = build_user_category_gpt(row)
 
     filename = (
-        f"{row['CatID']}-{USER_CATEGORY}-"
+        f"{row['CatID']}-{user_category}-"
         f"{fx_name}_{CREATOR_ID}_{source_id}"
     )
 
@@ -226,12 +271,16 @@ def build_ucs_filename(row):
 # )
 
 # =====================
-# 🔍 10행 테스트용
+# 🔍 랜덤 4행 테스트용
 # =====================
-test_df = sound_df.head(3).copy()
+pd.set_option("display.max_columns", None)   # 모든 컬럼 표시
+pd.set_option("display.max_colwidth", None)  # 문자열 안 자르기
+pd.set_option("display.width", 2000)         # 출력 폭 늘리기
+
+test_df = sound_df.sample(4, random_state=42).copy()
 
 test_df["UCS_Filename"] = test_df.apply(build_ucs_filename, axis=1)
-pd.set_option("display.max_colwidth", None)
+
 print(
     test_df[
         ["filename", "describe", "tag", "CatID", "similarity_score", "UCS_Filename"]

@@ -1,3 +1,33 @@
 spring:
   application:
-    name: bp
+    name: ucs
+############################################## local작업 시 DB Connect 주의 사항  ##############################################
+# 1. RDS DB 영역 주석처리
+# 2. local DB 영역 주석 해제
+# 3. 개인의 local DB 커넥션 사용 (mysql workbench 확인)
+# 4. 개발 진행
+# 5. application.yaml 롤백 (application.yaml 파일 우클릭 > git > 롤백 클릭)
+# ** 커밋 전 꼭 application.yaml 롤백 시키고 커밋 할 것 local connection 정보로 커밋 또는 머지시 RDS DB 접속 불가.
+
+############################################## local DB  ##############################################
+#  datasource:
+#      url: jdbc:mysql://localhost:3306/ucs_ai?useSSL=false&serverTimezone=Asia/Seoul
+#      username: root
+#      password: qwer5515@
+#      driver-class-name: com.mysql.cj.jdbc.Driver
+############################################## RDS DB ##############################################
+  datasource:
+    url: ${JDBC_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      # local 단계에서는 update로 변경해서 사용해도 무관. (꼭 커밋 전 validate로 변경 또는 롤백할 것)
+      # >> 배포 전 추가되는 테이블 또는 컬럼명에 대해서는 공유 부탁드립니다
+      # update로 할 경우 컬럼 수정 또는 테이블명 수정시에 JPA가 자동으로 수정하는게 아닌 수정된 명의 새로운 테이블 및 컬럼이 생성되어 작업이 복잡해 질 수 있음.
+      ddl-auto: validate
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true

@@ -4,7 +4,7 @@ plugins {
 	id 'io.spring.dependency-management' version '1.1.7'
 }
 
-group = 'com.example'
+group = 'com.ucs'
 version = '0.0.1-SNAPSHOT'
 description = 'Big project for Spring Boot'
 
@@ -18,6 +18,10 @@ configurations {
 	compileOnly {
 		extendsFrom annotationProcessor
 	}
+}
+
+bootJar {
+	mainClass = 'com.ucs.UcsApplication'
 }
 
 repositories {

@@ -1,5 +1,5 @@
 #!/bin/bash
-set -e
+set -euo pipefail
 
 cd /home/ubuntu/app
 
@@ -7,7 +7,7 @@ echo "===== Load version.env ====="
 cat version.env
 source version.env
 
-echo "===== Update .env ====="
+echo "===== Update .env (tags) ====="
 sed -i "s/^TAG_BACKEND=.*/TAG_BACKEND=$TAG_BACKEND/" .env
 sed -i "s/^TAG_FRONTEND=.*/TAG_FRONTEND=$TAG_FRONTEND/" .env
 sed -i "s/^TAG_AI=.*/TAG_AI=$TAG_AI/" .env
@@ -20,22 +20,23 @@ DB_HOST="ucs-mysql.c1sso6ccg1p4.ap-northeast-2.rds.amazonaws.com"
 DB_PORT="3306"
 DB_NAME="ucs_ai"
 
-# AWS Secret Manger에서 관리 되고 있는 DB 정보 Get
-SECRET_JSON="$(aws secretsmanager get-secret-value \
-  --region "$REGION" \
-  --secret-id "$SECRET_ID" \
-  --query SecretString \
-  --output text)"
+SECRET_JSON="$(aws secretsmanager get-secret-value --region "$REGION" --secret-id "$SECRET_ID" --query SecretString --output text)"
 
 DB_USERNAME="$(echo "$SECRET_JSON" | jq -r '.username')"
 DB_PASSWORD="$(echo "$SECRET_JSON" | jq -r '.password')"
 
-JDBC_URL="jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?serverTimezone=Asia/Seoul&useSSL=false"
+# 드라이버 호환성 위해 FALSE 권장
+JDBC_URL="jdbc:mysql://${DB_HOST}:${DB_PORT}/${DB_NAME}?serverTimezone=Asia/Seoul&useSSL=FALSE"
 
-# .env 갱신 (있으면 수정, 없으면 추가)
-grep -q '^DB_USERNAME=' .env && sed -i "s|^DB_USERNAME=.*|DB_USERNAME=$DB_USERNAME|" .env || echo "DB_USERNAME=$DB_USERNAME" >> .env
-grep -q '^DB_PASSWORD=' .env && sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env || echo "DB_PASSWORD=$DB_PASSWORD" >> .env
-grep -q '^JDBC_URL=' .env && sed -i "s|^JDBC_URL=.*|JDBC_URL=$JDBC_URL|" .env || echo "JDBC_URL=$JDBC_URL" >> .env
+echo "===== Update .env (db vars, no duplicates) ====="
+# 항상 기존 키 제거 후 1줄만 다시 작성 (중복/누적 방지)
+sed -i '/^DB_USERNAME=/d' .env
+sed -i '/^DB_PASSWORD=/d' .env
+sed -i '/^JDBC_URL=/d' .env
+
+echo "DB_USERNAME=$DB_USERNAME" >> .env
+echo "DB_PASSWORD=$DB_PASSWORD" >> .env
+echo "JDBC_URL=$JDBC_URL" >> .env
 
 echo "===== ECR Login ====="
 AWS_REGION="ap-northeast-2"

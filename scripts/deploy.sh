@@ -37,6 +37,12 @@ grep -q '^DB_USERNAME=' .env && sed -i "s|^DB_USERNAME=.*|DB_USERNAME=$DB_USERNA
 grep -q '^DB_PASSWORD=' .env && sed -i "s|^DB_PASSWORD=.*|DB_PASSWORD=$DB_PASSWORD|" .env || echo "DB_PASSWORD=$DB_PASSWORD" >> .env
 grep -q '^JDBC_URL=' .env && sed -i "s|^JDBC_URL=.*|JDBC_URL=$JDBC_URL|" .env || echo "JDBC_URL=$JDBC_URL" >> .env
 
+echo "===== ECR Login ====="
+AWS_REGION="ap-northeast-2"
+AWS_ACCOUNT_ID="148952810847"
+ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+
+aws ecr get-login-password --region "${AWS_REGION}" | docker login --username AWS --password-stdin "${ECR_REGISTRY}"
 
 echo "===== Pull new images ====="
 docker-compose pull
